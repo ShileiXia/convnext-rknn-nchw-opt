@@ -9,6 +9,8 @@
 
 [English](README.md) | [简体中文](README_ZH.md)
 
+> **双生态姊妹仓联动**：[`convnext-trt-cuda-opt`](https://github.com/ShileiXia/convnext-trt-cuda-opt) 在 **NVIDIA RTX 5060（Blackwell `sm_120`，TensorRT 10.9）** 上验证了相反的编译器融合结论，并配套手写单核融合 CUDA 预处理、CUDA Graph、对称 Explicit INT8 Q/DQ 与 Nsight Systems 逐核剖析。
+
 ![架构对比总览](docs/graph_rewrite_arch.svg)
 
 ---

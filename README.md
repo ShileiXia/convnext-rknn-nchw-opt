@@ -9,6 +9,8 @@
 
 [English](README.md) | [简体中文](README_ZH.md)
 
+> **Companion Repository (Dual-Ecosystem Study)**: [`convnext-trt-cuda-opt`](https://github.com/ShileiXia/convnext-trt-cuda-opt) tests the identical pure-NCHW rewrite on **NVIDIA RTX 5060 (Blackwell `sm_120`, TensorRT 10.9)** and demonstrates the **opposite compiler fusion outcome**, alongside a single-launch fused CUDA preprocessing kernel, CUDA Graph, symmetric Explicit INT8 Q/DQ, and Nsight Systems profiling.
+
 ![Architecture Overview](docs/graph_rewrite_arch.svg)
 
 ---
