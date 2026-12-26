@@ -1,0 +1,63 @@
+# Model weights and compiled artifacts (never commit binaries)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.rknn
+*.weight
+*.weights
+*.tflite
+*.engine
+
+# Calibration & raw binary data
+*.bin
+*.npy
+*.npz
+*.raw
+*.txt.calib
+calib_dataset/
+
+# Proprietary SDK binaries and shared libraries
+*.so
+*.so.*
+*.a
+*.dll
+*.lib
+*.dylib
+*.exe
+rknn_sdk/
+third_party/
+
+# Build outputs
+build/
+build-*/
+build_*/
+cpp/build_*/
+cmake-build-*/
+exports/
+out/
+dist/
+*.o
+*.obj
+*.elf
+*.map
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.clangd
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+*.tmp

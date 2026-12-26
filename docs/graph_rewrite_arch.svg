@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#64748B"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#1E50A2"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#0F766E"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- White Canvas -->
+  <rect x="0" y="0" width="1120" height="620" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="40" y="38" font-size="20" font-weight="700" fill="#0F172A">ConvNeXt NPU Graph Rewrite &amp; Multi-Core Scheduling Architecture</text>
+  <text x="40" y="59" font-size="12.5" fill="#475569">Zero-retraining pure-NCHW equivalence transform for RKNN (RK3588 / RK3572) + cross-core contention mitigation</text>
+  <line x1="40" y1="73" x2="1080" y2="73" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- ============ SECTION 1: BLOCK REWRITE ============ -->
+  <rect x="40" y="92" width="4" height="16" rx="1" fill="#1E50A2"/>
+  <text x="52" y="105" font-size="13.5" font-weight="700" fill="#1E50A2">Part A · Operator-Level Graph Rewrite (Original vs. Pure-NCHW)</text>
+
+  <!-- Panel A1: Original -->
+  <rect x="40" y="118" width="1040" height="92" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+  <text x="58" y="140" font-size="12" font-weight="700" fill="#991B1B">Original ConvNeXt Block (RKNN Bottleneck)</text>
+  <rect x="330" y="126" width="248" height="20" rx="10" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="0.9"/>
+  <text x="454" y="140" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B91C1C">exLayerNorm flattening + FP16 overflow risk</text>
+  <text x="1062" y="140" text-anchor="end" font-size="11.5" font-weight="700" fill="#991B1B">RK3588: 382.94 ms / pass</text>
+
+  <!-- Original boxes -->
+  <g filter="url(#shadow)">
+    <rect x="58" y="155" width="94" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="105" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">DW Conv</text>
+    <text x="105" y="186" text-anchor="middle" font-size="9.5" fill="#64748B">7×7 · NCHW</text>
+
+    <line x1="152" y1="174" x2="176" y2="174" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+    <rect x="178" y="155" width="94" height="38" rx="6" fill="#FEE2E2" stroke="#F87171"/>
+    <text x="225" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">Permute</text>
+    <text x="225" y="186" text-anchor="middle" font-size="9.5" fill="#B91C1C">NCHW → NHWC</text>
+
+    <line x1="272" y1="174" x2="296" y2="174" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+    <rect x="298" y="155" width="126" height="38" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.4"/>
+    <text x="361" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">exLayerNorm</text>
+    <text x="361" y="186" text-anchor="middle" font-size="9.5" fill="#B91C1C">Broadcast + CPU fallback</text>
+
+    <line x1="424" y1="174" x2="448" y2="174" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+    <rect x="450" y="155" width="110" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="505" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">Linear (PW1)</text>
+    <text x="505" y="186" text-anchor="middle" font-size="9.5" fill="#64748B">C → 4C</text>
+
+    <line x1="560" y1="174" x2="584" y2="174" stroke="#64748B" stroke-width="1.4" marker-end="url(#arr-gray)"/>
+
+    <rect x="586" y="155" width="76" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="624" y="178" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">GELU</text>
+
+    <line x1="662" y1="174" x2="686" y2="174" stroke="#64748B" stroke-width="1.4" marker-end="url(#arr-gray)"/>
+
+    <rect x="688" y="155" width="110" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="743" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">Linear (PW2)</text>
+    <text x="743" y="186" text-anchor="middle" font-size="9.5" fill="#64748B">4C → C</text>
+
+    <line x1="798" y1="174" x2="822" y2="174" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+    <rect x="824" y="155" width="96" height="38" rx="6" fill="#FEE2E2" stroke="#F87171"/>
+    <text x="872" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">LayerScale</text>
+    <text x="872" y="186" text-anchor="middle" font-size="9.5" fill="#B91C1C">Extra Mul node</text>
+
+    <line x1="920" y1="174" x2="944" y2="174" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+    <rect x="946" y="155" width="116" height="38" rx="6" fill="#FEE2E2" stroke="#F87171"/>
+    <text x="1004" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">Permute + Add</text>
+    <text x="1004" y="186" text-anchor="middle" font-size="9.5" fill="#B91C1C">NHWC → NCHW</text>
+  </g>
+
+  <!-- Panel A2: Rewritten Pure-NCHW -->
+  <rect x="40" y="224" width="1040" height="176" rx="8" fill="#F0F7FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="58" y="246" font-size="12" font-weight="700" fill="#1E50A2">Rewritten Pure-NCHW Block (Zero-Retraining Exact Equivalence)</text>
+  <rect x="444" y="232" width="244" height="20" rx="10" fill="#DBEAFE" stroke="#93C5FD" stroke-width="0.9"/>
+  <text x="566" y="246" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E40AF">MaxAbsErr &lt; 1×10⁻⁵ · No Transpose</text>
+  <text x="1062" y="246" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F766E">RK3588: 53.74 ms (7.13× faster)</text>
+
+  <!-- Rewritten top pipeline -->
+  <g filter="url(#shadow)">
+    <rect x="58" y="261" width="112" height="38" rx="6" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="114" y="278" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">DW Conv</text>
+    <text x="114" y="292" text-anchor="middle" font-size="9.5" fill="#475569">7×7 · NCHW</text>
+
+    <line x1="170" y1="280" x2="202" y2="280" stroke="#1E50A2" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+    <rect x="204" y="261" width="184" height="38" rx="6" fill="#1E50A2" stroke="#1E40AF"/>
+    <text x="296" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">NpuConvLayerNorm2d</text>
+    <text x="296" y="292" text-anchor="middle" font-size="9.5" fill="#DBEAFE">4×(1×1 Conv) + 1/√C · NCHW</text>
+
+    <line x1="388" y1="280" x2="420" y2="280" stroke="#1E50A2" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+    <rect x="422" y="261" width="136" height="38" rx="6" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="490" y="278" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Conv 1×1 (PW1)</text>
+    <text x="490" y="292" text-anchor="middle" font-size="9.5" fill="#475569">C → 4C · NCHW</text>
+
+    <line x1="558" y1="280" x2="590" y2="280" stroke="#1E50A2" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+    <rect x="592" y="261" width="90" height="38" rx="6" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="637" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">GELU</text>
+
+    <line x1="682" y1="280" x2="714" y2="280" stroke="#1E50A2" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+    <rect x="716" y="261" width="192" height="38" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.3"/>
+    <text x="812" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">Conv 1×1 (PW2 Fused)</text>
+    <text x="812" y="292" text-anchor="middle" font-size="9.5" fill="#475569">W' = W·γ, b' = b·γ (LayerScale absorbed)</text>
+
+    <line x1="908" y1="280" x2="940" y2="280" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+    <rect x="942" y="261" width="120" height="38" rx="6" fill="#CCFBF1" stroke="#0F766E"/>
+    <text x="1002" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">Residual Add</text>
+    <text x="1002" y="292" text-anchor="middle" font-size="9.5" fill="#115E59">Pure NCHW Output</text>
+  </g>
+
+  <!-- Zoom connector from NpuConvLayerNorm2d -->
+  <path d="M296,299 L296,315" stroke="#1E50A2" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="58" y="315" width="1004" height="72" rx="6" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="72" y="334" font-size="10.5" font-weight="700" fill="#1E40AF">Inside NpuConvLayerNorm2d (Zero Dynamic Broadcast · FP16 Overflow-Safe)</text>
+
+  <!-- 4x 1x1 Conv detail -->
+  <rect x="72" y="344" width="122" height="32" rx="5" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="133" y="358" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1E40AF">1. Conv1×1 (C→1)</text>
+  <text x="133" y="370" text-anchor="middle" font-size="8.8" fill="#475569">W = 1/C → mean μ</text>
+  <line x1="194" y1="360" x2="213" y2="360" stroke="#1E50A2" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+
+  <rect x="215" y="344" width="124" height="32" rx="5" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="277" y="358" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1E40AF">2. Conv1×1 (1→C)</text>
+  <text x="277" y="370" text-anchor="middle" font-size="8.8" fill="#475569">W = 1 → static μ_c</text>
+  <line x1="339" y1="360" x2="358" y2="360" stroke="#1E50A2" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+
+  <rect x="360" y="344" width="128" height="32" rx="5" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="424" y="358" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0F172A">d_s = (x − μ_c)/√C</text>
+  <text x="424" y="370" text-anchor="middle" font-size="8.8" fill="#475569">prevents FP16 d² overflow</text>
+  <line x1="488" y1="360" x2="507" y2="360" stroke="#1E50A2" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+
+  <rect x="509" y="344" width="126" height="32" rx="5" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="572" y="358" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1E40AF">3. Conv1×1 (C→1)</text>
+  <text x="572" y="370" text-anchor="middle" font-size="8.8" fill="#475569">W = 1 on d_s² → var</text>
+  <line x1="635" y1="360" x2="654" y2="360" stroke="#1E50A2" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+
+  <rect x="656" y="344" width="110" height="32" rx="5" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="711" y="358" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0F172A">rsqrt(var + ε)</text>
+  <text x="711" y="370" text-anchor="middle" font-size="8.8" fill="#475569">1/√(σ² + ε) scalar map</text>
+  <line x1="766" y1="360" x2="785" y2="360" stroke="#1E50A2" stroke-width="1.2" marker-end="url(#arr-blue)"/>
+
+  <rect x="787" y="344" width="128" height="32" rx="5" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="851" y="358" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1E40AF">4. Conv1×1 (1→C)</text>
+  <text x="851" y="370" text-anchor="middle" font-size="8.8" fill="#475569">W = γ → scale_c</text>
+  <line x1="915" y1="360" x2="934" y2="360" stroke="#0F766E" stroke-width="1.2" marker-end="url(#arr-green)"/>
+
+  <rect x="936" y="344" width="112" height="32" rx="5" fill="#CCFBF1" stroke="#0F766E"/>
+  <text x="992" y="358" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0F766E">y = d·scale_c + β</text>
+  <text x="992" y="370" text-anchor="middle" font-size="8.8" fill="#115E59">exact LN2d output</text>
+
+  <!-- ============ SECTION 2: MULTI-CORE SCHEDULING ============ -->
+  <rect x="40" y="422" width="4" height="16" rx="1" fill="#0F766E"/>
+  <text x="52" y="435" font-size="13.5" font-weight="700" fill="#0F766E">Part B · RK3588 NPU Scheduling (Cross-Core Contention vs. 3×Single-Core Worker Pool)</text>
+
+  <!-- Left: Cross-Core Contention -->
+  <rect x="40" y="448" width="490" height="148" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+  <text x="58" y="470" font-size="12" font-weight="700" fill="#991B1B">Default: Single Context (NPU_CORE_0_1_2)</text>
+  <text x="512" y="470" text-anchor="end" font-size="10.5" font-weight="600" fill="#B91C1C">Sync barrier overhead</text>
+
+  <rect x="58" y="485" width="130" height="32" rx="5" fill="#FFFFFF" stroke="#FCA5A5"/>
+  <text x="123" y="505" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">Task Queue (T0..T3)</text>
+  <line x1="188" y1="501" x2="220" y2="501" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+  <rect x="222" y="482" width="290" height="62" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-dasharray="4,2"/>
+  <text x="367" y="500" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">Single Shared Context (Locked Cross-Core)</text>
+  <rect x="236" y="510" width="76" height="24" rx="4" fill="#FFFFFF" stroke="#F87171"/>
+  <text x="274" y="526" text-anchor="middle" font-size="9.5" fill="#991B1B">CORE_0</text>
+  <rect x="329" y="510" width="76" height="24" rx="4" fill="#FFFFFF" stroke="#F87171"/>
+  <text x="367" y="526" text-anchor="middle" font-size="9.5" fill="#991B1B">CORE_1</text>
+  <rect x="422" y="510" width="76" height="24" rx="4" fill="#FFFFFF" stroke="#F87171"/>
+  <text x="460" y="526" text-anchor="middle" font-size="9.5" fill="#991B1B">CORE_2</text>
+
+  <text x="58" y="571" font-size="10.2" fill="#7F1D1D">• Serialized layer-sync stalls between cores hurt small/medium ConvNeXt graphs</text>
+  <text x="58" y="586" font-size="10.2" fill="#7F1D1D">• Single-pass latency rises sharply vs. single-core (105.27 ms vs. 53.74 ms)</text>
+
+  <!-- Right: 3x Single-Core Pool -->
+  <rect x="556" y="448" width="524" height="148" rx="8" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.2"/>
+  <text x="574" y="470" font-size="12" font-weight="700" fill="#0F766E">Recommended: C++17 3×Single-Core Worker Pool</text>
+  <text x="1062" y="470" text-anchor="end" font-size="10.5" font-weight="600" fill="#0F766E">Zero-lock cross-core</text>
+
+  <rect x="574" y="492" width="136" height="44" rx="6" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.2"/>
+  <text x="642" y="511" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">Thread-Safe Queue</text>
+  <text x="642" y="526" text-anchor="middle" font-size="9.2" fill="#475569">mutex + condvar + future</text>
+
+  <line x1="710" y1="502" x2="754" y2="492" stroke="#0F766E" stroke-width="1.3" marker-end="url(#arr-green)"/>
+  <line x1="710" y1="514" x2="754" y2="514" stroke="#0F766E" stroke-width="1.3" marker-end="url(#arr-green)"/>
+  <line x1="710" y1="526" x2="754" y2="536" stroke="#0F766E" stroke-width="1.3" marker-end="url(#arr-green)"/>
+
+  <rect x="756" y="481" width="194" height="20" rx="4" fill="#0F766E"/>
+  <text x="853" y="495" text-anchor="middle" font-size="9.8" font-weight="600" fill="#FFFFFF">Worker 0 · ctx0 → NPU_CORE_0</text>
+  <rect x="756" y="505" width="194" height="20" rx="4" fill="#0F766E"/>
+  <text x="853" y="519" text-anchor="middle" font-size="9.8" font-weight="600" fill="#FFFFFF">Worker 1 · ctx1 → NPU_CORE_1</text>
+  <rect x="756" y="529" width="194" height="20" rx="4" fill="#0F766E"/>
+  <text x="853" y="543" text-anchor="middle" font-size="9.8" font-weight="600" fill="#FFFFFF">Worker 2 · ctx2 → NPU_CORE_2</text>
+
+  <line x1="950" y1="491" x2="982" y2="508" stroke="#0F766E" stroke-width="1.3" marker-end="url(#arr-green)"/>
+  <line x1="950" y1="515" x2="982" y2="515" stroke="#0F766E" stroke-width="1.3" marker-end="url(#arr-green)"/>
+  <line x1="950" y1="539" x2="982" y2="522" stroke="#0F766E" stroke-width="1.3" marker-end="url(#arr-green)"/>
+
+  <rect x="984" y="492" width="78" height="44" rx="6" fill="#CCFBF1" stroke="#0F766E"/>
+  <text x="1023" y="511" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F766E">Outputs</text>
+  <text x="1023" y="526" text-anchor="middle" font-size="9.2" fill="#115E59">RAII Safe</text>
+
+  <text x="574" y="571" font-size="10.2" fill="#115E59">• Independent context per core removes inter-core synchronization barriers</text>
+  <text x="574" y="586" font-size="10.2" fill="#115E59">• Sustained 1 GHz throughput with ~1 °C thermal rise (zero throttling in 180 s)</text>
+</svg>
