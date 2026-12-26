@@ -1,6 +1,9 @@
 # convnext-rknn-nchw-opt
 
 [![CI](https://github.com/ShileiXia/convnext-rknn-nchw-opt/actions/workflows/ci.yml/badge.svg)](https://github.com/ShileiXia/convnext-rknn-nchw-opt/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ShileiXia/convnext-rknn-nchw-opt?color=1E50A2)](https://github.com/ShileiXia/convnext-rknn-nchw-opt/releases/tag/v1.0.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
+![C++17](https://img.shields.io/badge/C%2B%2B-17-475569.svg)
 
 **Zero-retraining pure-NCHW graph rewrite for `ConvNeXt` on Rockchip RKNN NPUs (RK3588 / RK3572) + zero-dependency C++17 multi-core worker pool.**
 
@@ -62,14 +65,19 @@ Measured directly by `python/export_convnext_nchw.py` and `python/verify_equival
 
 ### 2. Reference Rockchip Hardware Profiling (`192×192` Pure Backbone Input, FP16)
 
-Measured with `192×192` pure backbone FP16 input. Note that **RK3588** uses **RKNPU2 (`rknn-toolkit2`)**, whereas **RK3572** uses the separate **RKNN3 toolchain**.
+![Hardware Latency & 180s Thermal Stability](docs/benchmark_results.svg)
 
-| Platform & Toolchain | Configuration | Single-Pass NPU Latency | Model Size | FP16 Cosine Fidelity |
+Measured with `192×192` pure backbone input. Note that **RK3588** uses **RKNPU2 (`rknn-toolkit2`)**, whereas **RK3572** uses the separate **RKNN3 toolchain**.
+
+| Platform & Toolchain | Configuration | Single-Pass Latency | Model Size | FP16 Cosine Fidelity |
 | :--- | :--- | :---: | :---: | :---: |
-| **RK3588** (RKNPU2 / `rknn-toolkit2`) | Original ConvNeXt-Tiny (`exLayerNorm`) | `382.94 ms` | `90.75 MiB` | Output anomaly |
-| **RK3588** (RKNPU2 / `rknn-toolkit2`) | **Rewritten Pure-NCHW (`NPU_CORE_0`)** | **`53.74 ms` (7.13× faster)** | **`56.00 MiB`** | **`> 0.995`** |
+| **RK3588** (RKNPU2 / `rknn-toolkit2`) | Original ConvNeXt-Tiny (`exLayerNorm`, `CORE_0`) | `382.94 ms` | `90.75 MiB` | Output anomaly |
+| **RK3588** (RKNPU2 / `rknn-toolkit2`) | Original ConvNeXt-Tiny (`exLayerNorm`, `CORE_0_1_2`) | `461.50 ms` | `90.75 MiB` | Output anomaly |
+| **RK3588** (ARM Cortex-A76/A55 CPU) | Pure-NCHW ConvNeXt-Tiny (`FP32` reference) | `213.65 ms` | — | Reference |
 | **RK3588** (RKNPU2 / `rknn-toolkit2`) | Rewritten Pure-NCHW (`NPU_CORE_0_1_2` shared) | `105.27 ms` (cross-core contention) | `56.00 MiB` | `> 0.995` |
-| **RK3572** (RKNN3 toolchain) | Rewritten Pure-NCHW (default single instance) | `77.23 ms` (amortized) | `53.52 MiB` | **`0.9999`** |
+| **RK3588** (RKNPU2 / `rknn-toolkit2`) | **Rewritten Pure-NCHW FP16 (`NPU_CORE_0`)** | **`53.74 ms` (7.13× faster)** | **`56.00 MiB`** | **`> 0.995`** |
+| **RK3588** (RKNPU2 / `rknn-toolkit2`) | **Rewritten Pure-NCHW INT8 (`NPU_CORE_0`)** | **`50.34 ms` (7.61× faster)** | **`29.53 MiB`** | Quantized |
+| **RK3572** (RKNN3 toolchain) | Rewritten Pure-NCHW FP16 (default single instance) | `77.23 ms` (amortized) | `53.52 MiB` | **`0.9999`** |
 
 Under a 180-second sustained multi-core worker pool soak test on RK3588 (`3×single-core contexts`), the NPU remained locked at `1 GHz` with zero thermal throttling (`49.92 → 50.85 °C`, `+0.93 °C` rise).
 
@@ -84,7 +92,9 @@ convnext-rknn-nchw-opt/
 ├── .github/workflows/
 │   └── ci.yml                        # GitHub Actions CI (C++17 mock tests + Python parity)
 ├── docs/
-│   └── graph_rewrite_arch.svg        # Vector architecture diagram (rewrite + scheduling)
+│   ├── graph_rewrite_arch.svg        # Vector architecture diagram (rewrite + scheduling)
+│   ├── benchmark_results.svg         # English vector latency & 180s thermal chart
+│   └── benchmark_results_zh.png      # Chinese high-DPI latency & 180s thermal chart
 ├── python/
 │   ├── export_convnext_nchw.py       # Torchvision ConvNeXt -> pure-NCHW ONNX exporter
 │   ├── verify_equivalence.py         # PyTorch/ORT numerical parity & FP16 overflow verifier

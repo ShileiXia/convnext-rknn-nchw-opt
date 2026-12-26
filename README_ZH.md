@@ -1,6 +1,9 @@
 # convnext-rknn-nchw-opt
 
 [![CI](https://github.com/ShileiXia/convnext-rknn-nchw-opt/actions/workflows/ci.yml/badge.svg)](https://github.com/ShileiXia/convnext-rknn-nchw-opt/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ShileiXia/convnext-rknn-nchw-opt?color=1E50A2)](https://github.com/ShileiXia/convnext-rknn-nchw-opt/releases/tag/v1.0.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
+![C++17](https://img.shields.io/badge/C%2B%2B-17-475569.svg)
 
 **面向瑞芯微 RKNN NPU（RK3588 / RK3572）的 ConvNeXt 零重训纯 NCHW 图重构方案与零依赖 C++17 多核推理池。**
 
@@ -60,14 +63,19 @@ $$\text{scale}_c = \text{Conv}_{1\times 1}^{(1 \to C)}\!\left(\frac{1}{\sqrt{v_1
 
 ### 2. 瑞芯微硬件实测参考（`192×192` 纯骨干输入，FP16）
 
-以下硬件实测统一基于 **`192×192` 纯骨干输入（FP16）**。注意工具链差异：**RK3588** 使用 **RKNPU2（`rknn-toolkit2`）**，而 **RK3572** 使用独立的 **RKNN3 工具链**。
+![硬件延迟对比与 180 秒连续压测温升频率曲线](docs/benchmark_results_zh.png)
 
-| 硬件平台与工具链 | 配置方案 | 单次 NPU 耗时 | 模型体积 | FP16 特征余弦保真度 |
+以下硬件实测统一基于 **`192×192` 纯骨干输入**。注意工具链差异：**RK3588** 使用 **RKNPU2（`rknn-toolkit2`）**，而 **RK3572** 使用独立的 **RKNN3 工具链**。
+
+| 硬件平台与工具链 | 配置方案 | 单次耗时 | 模型体积 | FP16 特征余弦保真度 |
 | :--- | :--- | :---: | :---: | :---: |
-| **RK3588**（RKNPU2 / `rknn-toolkit2`） | 原版 ConvNeXt-Tiny（含 `exLayerNorm`） | `382.94 ms` | `90.75 MiB` | 存在硬件输出异常 |
-| **RK3588**（RKNPU2 / `rknn-toolkit2`） | **重构纯 NCHW（`NPU_CORE_0`）** | **`53.74 ms`（提速 7.13×）** | **`56.00 MiB`** | **`> 0.995`** |
+| **RK3588**（RKNPU2 / `rknn-toolkit2`） | 原版 ConvNeXt-Tiny（含 `exLayerNorm`，`CORE_0`） | `382.94 ms` | `90.75 MiB` | 存在硬件输出异常 |
+| **RK3588**（RKNPU2 / `rknn-toolkit2`） | 原版 ConvNeXt-Tiny（含 `exLayerNorm`，`CORE_0_1_2`） | `461.50 ms` | `90.75 MiB` | 存在硬件输出异常 |
+| **RK3588**（ARM CPU） | 纯 NCHW ConvNeXt-Tiny（`FP32` 参考基准） | `213.65 ms` | — | 参考基准 |
 | **RK3588**（RKNPU2 / `rknn-toolkit2`） | 重构纯 NCHW（`NPU_CORE_0_1_2` 共享） | `105.27 ms`（跨核同步开销） | `56.00 MiB` | `> 0.995` |
-| **RK3572**（RKNN3 工具链） | 重构纯 NCHW（默认单实例） | `77.23 ms`（摊销） | `53.52 MiB` | **`0.9999`** |
+| **RK3588**（RKNPU2 / `rknn-toolkit2`） | **重构纯 NCHW FP16（`NPU_CORE_0`）** | **`53.74 ms`（提速 7.13×）** | **`56.00 MiB`** | **`> 0.995`** |
+| **RK3588**（RKNPU2 / `rknn-toolkit2`） | **重构纯 NCHW INT8（`NPU_CORE_0`）** | **`50.34 ms`（提速 7.61×）** | **`29.53 MiB`** | 量化模式 |
+| **RK3572**（RKNN3 工具链） | 重构纯 NCHW FP16（默认单实例） | `77.23 ms`（摊销） | `53.52 MiB` | **`0.9999`** |
 
 在 RK3588 上以 **3×单核实例并发池** 持续满载运行 180 秒，NPU 全程锁定 `1 GHz` 零降频，结温仅由 `49.92 °C` 微升至 `50.85 °C`（`+0.93 °C`）。
 
@@ -82,7 +90,9 @@ convnext-rknn-nchw-opt/
 ├── .github/workflows/
 │   └── ci.yml                        # GitHub Actions 自动验证（C++17 Mock 单测 + Python 等价校验）
 ├── docs/
-│   └── graph_rewrite_arch.svg        # 纯矢量架构对比图（图重构 + 多核并发池）
+│   ├── graph_rewrite_arch.svg        # 纯矢量架构对比图（图重构 + 多核并发池）
+│   ├── benchmark_results.svg         # 英文纯矢量耗时与 180 秒温升曲线图
+│   └── benchmark_results_zh.png      # 中文高清耗时与 180 秒温升曲线图
 ├── python/
 │   ├── export_convnext_nchw.py       # 标准 ConvNeXt -> 纯 NCHW ONNX 导出脚本
 │   ├── verify_equivalence.py         # PyTorch / ORT 数值等价与 FP16 防溢出验证
